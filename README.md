@@ -15,6 +15,8 @@ An automated cryptocurrency trading bot designed for deployment on DigitalOcean.
 
 ## Quick Start
 
+> 🚀 **Want to deploy in 5 minutes?** Check out our [Quick Start Guide](QUICKSTART.md)
+
 ### Prerequisites
 
 - Python 3.9+
