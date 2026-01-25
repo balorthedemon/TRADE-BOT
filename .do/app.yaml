@@ -1,0 +1,117 @@
+name: trade-bot
+region: nyc
+services:
+  - name: trade-bot-worker
+    # Source configuration
+    github:
+      branch: main
+      deploy_on_push: true
+      repo: balorthedemon/TRADE-BOT
+    
+    # Build configuration
+    build_command: pip install -r requirements.txt
+    
+    # Run configuration - for a trading bot worker
+    run_command: python bot.py
+    
+    # Environment configuration
+    environment_slug: python
+    instance_count: 1
+    instance_size_slug: basic-xxs
+    
+    # Environment variables
+    envs:
+      - key: EXCHANGE_NAME
+        value: binance
+        scope: RUN_TIME
+      - key: BOT_MODE
+        value: paper
+        scope: RUN_TIME
+      - key: UPDATE_INTERVAL
+        value: "60"
+        scope: RUN_TIME
+      - key: LOG_LEVEL
+        value: INFO
+        scope: RUN_TIME
+      - key: API_KEY
+        scope: RUN_TIME
+        type: SECRET
+      - key: API_SECRET
+        scope: RUN_TIME
+        type: SECRET
+      - key: DATABASE_URL
+        scope: RUN_TIME
+        type: SECRET
+      - key: SECRET_KEY
+        scope: RUN_TIME
+        type: SECRET
+
+  - name: trade-bot-api
+    # Source configuration
+    github:
+      branch: main
+      deploy_on_push: true
+      repo: balorthedemon/TRADE-BOT
+    
+    # Build configuration
+    build_command: pip install -r requirements.txt
+    
+    # Run configuration - for API/Dashboard
+    run_command: gunicorn --bind :8080 --workers 2 --threads 4 --timeout 120 app:app
+    
+    # HTTP configuration
+    http_port: 8080
+    
+    # Environment configuration
+    environment_slug: python
+    instance_count: 1
+    instance_size_slug: basic-xxs
+    
+    # Environment variables (inherit from worker)
+    envs:
+      - key: FLASK_APP
+        value: app.py
+        scope: RUN_TIME
+      - key: FLASK_ENV
+        value: production
+        scope: RUN_TIME
+      - key: API_KEY
+        scope: RUN_TIME
+        type: SECRET
+      - key: API_SECRET
+        scope: RUN_TIME
+        type: SECRET
+      - key: DATABASE_URL
+        scope: RUN_TIME
+        type: SECRET
+      - key: SECRET_KEY
+        scope: RUN_TIME
+        type: SECRET
+      - key: ALLOWED_HOSTS
+        value: ${APP_URL}
+        scope: RUN_TIME
+    
+    # Health check
+    health_check:
+      http_path: /health
+      initial_delay_seconds: 20
+      period_seconds: 10
+      timeout_seconds: 5
+      success_threshold: 1
+      failure_threshold: 3
+    
+    # Routes
+    routes:
+      - path: /
+
+# Database configuration (optional - use DigitalOcean Managed Database)
+databases:
+  - name: trade-bot-db
+    engine: PG
+    production: true
+    version: "15"
+
+# Optional: Add alerts for monitoring
+alerts:
+  - rule: DEPLOYMENT_FAILED
+  - rule: DOMAIN_FAILED
