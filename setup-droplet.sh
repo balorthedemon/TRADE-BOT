@@ -21,13 +21,13 @@ fi
 
 # Update system
 echo "[1/8] Updating system packages..."
-apt-get update -qq
-apt-get upgrade -y -qq
+apt-get update
+apt-get upgrade -y
 echo "✓ System updated"
 
 # Install required packages
 echo "[2/8] Installing required packages..."
-apt-get install -y -qq \
+apt-get install -y \
   python3 \
   python3-pip \
   python3-venv \
@@ -75,8 +75,8 @@ echo "[6/8] Setting up Python virtual environment..."
 if [ ! -d "venv" ]; then
     sudo -u tradebot python3 -m venv venv
 fi
-sudo -u tradebot venv/bin/pip install --upgrade pip -qq
-sudo -u tradebot venv/bin/pip install -r requirements.txt -qq
+sudo -u tradebot venv/bin/pip install --upgrade pip
+sudo -u tradebot venv/bin/pip install -r requirements.txt
 echo "✓ Python environment ready"
 
 # Setup environment file

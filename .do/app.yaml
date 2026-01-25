@@ -45,15 +45,6 @@ services:
       - key: SECRET_KEY
         scope: RUN_TIME
         type: SECRET
-    
-    # Health check
-    health_check:
-      http_path: /health
-      initial_delay_seconds: 30
-      period_seconds: 10
-      timeout_seconds: 5
-      success_threshold: 1
-      failure_threshold: 3
 
   - name: trade-bot-api
     # Source configuration
